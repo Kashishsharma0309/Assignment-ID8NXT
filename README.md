@@ -14,6 +14,10 @@ npm test         # 28 tests: data cleaning, analytics, API
 
 `PORT` and `DATA_FILE` can be set to serve another port or another export of the same shape.
 
+**Deploying to Vercel:** import the repo with no extra settings; `vercel.json` covers it.
+The page in `public/` is served as static files, and each API route is a small function in
+`api/` that wraps the same handler `npm start` uses.
+
 ## What the page answers
 
 | On screen | The decision it supports |
