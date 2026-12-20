@@ -79,17 +79,25 @@ export function dailySeries(rows) {
     if (r.p95_ms != null) d.p95.push(r.p95_ms);
     byDate.set(r.date, d);
   }
-  const single = new Set(rows.map((r) => r.service)).size === 1;
+  const all = [...new Set(rows.map((r) => r.service))];
+  const single = all.length === 1;
+  const seen = new Map();
+  for (const r of rows) seen.set(r.date, (seen.get(r.date) ?? new Set()).add(r.service));
   return [...byDate.values()]
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map((d) => ({
-      date: d.date,
-      requests: d.requests,
-      errors: d.errors,
-      errorRate: d.requests ? d.errors / d.requests : null,
-      cost: d.costKnown ? d.cost : null,
-      p95: single && d.p95.length ? d.p95[0] : null,
-    }));
+    .map((d) => {
+      // A day missing a service would show a fake dip in total spend.
+      const missing = all.filter((s) => !seen.get(d.date).has(s));
+      return {
+        date: d.date,
+        requests: d.requests,
+        errors: d.errors,
+        errorRate: d.requests ? d.errors / d.requests : null,
+        cost: d.costKnown && missing.length === 0 ? d.cost : null,
+        p95: single && d.p95.length ? d.p95[0] : null,
+        missing,
+      };
+    });
 }
 
 const ratio = (cur, prev) => (cur != null && prev != null && prev > 0 ? cur / prev : null);

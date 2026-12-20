@@ -40,6 +40,13 @@ test('daily series leaves a day with a blanked cost blank', () => {
   assert.equal(d[0].requests, 2000);
 });
 
+test('daily series blanks total spend on a day a service has no row', () => {
+  const d = dailySeries([make('a', '2026-10-01'), make('b', '2026-10-01'), make('a', '2026-10-02')]);
+  assert.equal(d[0].cost, 20);
+  assert.equal(d[1].cost, null);
+  assert.deepEqual(d[1].missing, ['b']);
+});
+
 test('assess flags a real rise and ignores noise', () => {
   const base = { errorRate: 0.005, p95Median: 100, avgDailyCost: 10 };
   assert.equal(assess({ ...base }, base).status, 'ok');
