@@ -1,7 +1,109 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8" /><title>Service usage</title></head>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Service health · morning view</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
   <body>
-    <p>The API is up: try <a href="/api/summary">/api/summary</a>, <a href="/api/quality">/api/quality</a>, <a href="/api/meta">/api/meta</a>.</p>
+    <main class="page">
+      <header class="masthead">
+        <div>
+          <h1>Service health</h1>
+          <p class="sub" id="subtitle">Loading…</p>
+        </div>
+        <a class="api-link" href="/api/summary" target="_blank" rel="noopener">JSON API ↗</a>
+      </header>
+
+      <section class="filters" aria-label="Filters">
+        <label class="field">
+          <span>Service</span>
+          <select id="service">
+            <option value="">All services</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>Date range</span>
+          <div class="segmented" role="group" aria-label="Date range presets">
+            <button type="button" data-preset="all">All</button>
+            <button type="button" data-preset="14">Last 14 days</button>
+            <button type="button" data-preset="custom">Custom</button>
+          </div>
+        </div>
+        <label class="field date-field">
+          <span>From</span>
+          <input type="date" id="from" />
+        </label>
+        <label class="field date-field">
+          <span>To</span>
+          <input type="date" id="to" />
+        </label>
+        <label class="field grow">
+          <span>Search services</span>
+          <input type="search" id="search" placeholder="e.g. pay, search, gateway" autocomplete="off" />
+        </label>
+      </section>
+
+      <p class="error-banner" id="error" hidden></p>
+
+      <section class="attention" aria-labelledby="attention-title">
+        <h2 id="attention-title">Look at first</h2>
+        <ul id="attention" class="attention-list"></ul>
+      </section>
+
+      <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+
+      <section class="charts" aria-label="Daily trends">
+        <figure class="card chart-card">
+          <figcaption>
+            <h3 id="chart1-title">Error rate per day</h3>
+            <p class="hint" id="chart1-hint"></p>
+          </figcaption>
+          <div class="chart" id="chart1"></div>
+        </figure>
+        <figure class="card chart-card">
+          <figcaption>
+            <h3 id="chart2-title">Spend per day</h3>
+            <p class="hint" id="chart2-hint"></p>
+          </figcaption>
+          <div class="chart" id="chart2"></div>
+        </figure>
+      </section>
+
+      <section class="card table-card" aria-labelledby="table-title">
+        <div class="card-head">
+          <h2 id="table-title">All services</h2>
+          <p class="hint" id="table-hint"></p>
+        </div>
+        <div class="table-scroll">
+          <table class="services">
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">Requests / day</th>
+                <th scope="col" class="num">Error rate</th>
+                <th scope="col" class="num">p95 latency</th>
+                <th scope="col" class="num">Spend / day</th>
+                <th scope="col">Error rate, whole range</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="card quality" id="quality">
+        <summary>
+          <h2>Data quality</h2>
+          <span class="hint" id="quality-summary"></span>
+        </summary>
+        <div id="quality-body"></div>
+      </details>
+    </main>
+
+    <div class="tooltip" id="tooltip" role="status" hidden></div>
+    <script type="module" src="/app.js"></script>
   </body>
 </html>
